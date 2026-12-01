@@ -125,6 +125,15 @@ def lovasz(
         class_mask = [c != ignore_index for c in range(logits.shape[1])]
         logits = logits[:, class_mask]
         class_weight = class_weight[class_mask]
+        labels = torch.where(labels > ignore_index, labels - 1, labels)
+        if not isinstance(class_to_sum, str):
+            idx = torch.as_tensor(class_to_sum, device=logits.device)
+            if idx.dtype == torch.bool:
+                class_to_sum = idx[class_mask]
+            else:
+                idx = idx.long()
+                idx = idx[idx != ignore_index]
+                class_to_sum = torch.where(idx > ignore_index, idx - 1, idx)
 
     # Initialize some shared parameters
     device = logits.device
